@@ -4,8 +4,10 @@ A command-line quiz for learning Russian vocabulary, rebuilt in Go from
 rquiz, the original Bash quiz. It shows a Russian word, you type its English
 meanings, and it scores your answer and shows how to pronounce the word.
 
-- 2006 words, numbered from most to least common. Words 1–2000 follow the
-  *New Frequency Dictionary of Russian Vocabulary* (Lyashevskaya & Sharoff, 2009).
+- 2515 words, numbered from most to least common. Words 1–2500 follow the
+  *New Frequency Dictionary of Russian Vocabulary* (Lyashevskaya & Sharoff, 2009),
+  leaving out people's names. A copy of the whole dictionary is in
+  [freqdict/](freqdict/).
 - Stress marks on every word of more than one syllable (ко́шка).
 - A pronunciation guide after each answer: CAPITALS mark the stressed syllable,
   and `'` marks a soft consonant (`KOHSH-kuh`, `byt'`).
@@ -17,11 +19,18 @@ meanings, and it scores your answer and shows how to pronounce the word.
 ## Example
 
 ```
-2/10 [2] - в
+1/2 [2] - в
 Expected answer is in 4 parts.
-on, in
- - - - ANSWER [2]: - - в:  in, into, at, to  [v]
+in, at
+ - - - ANSWER [1]: - - в:  in, into, at, to  [v]
       [ PARTIALLY CORRECT +.5 ]
+
+2/2 [3] - не
+Expected answer is in 1 part.
+on
+ - - - ANSWER [2]: - - не:  not  [nyeh]
+       [ *** WRONG -1.5 *** ]
+Maybe you were thinking of - [2] в: in, into, at, to  [v]
 Maybe you were thinking of - [4] на: on, onto, at, to  [nah]
 ```
 
@@ -103,6 +112,21 @@ make clean      # remove built programs
 
 On Windows, the Russian text displays correctly in Windows Terminal. In the
 older `cmd.exe` window, run `chcp 65001` first.
+
+## The word list source
+
+[freqdict/](freqdict/) holds the dictionary's full lemma list as downloaded
+from <http://dict.ruslang.ru/freq.php> on November 25, 2026:
+
+- `Freq2011.zip`, the original download
+- `freqrnc2011.csv`, the list itself (UTF-8, tab-separated): lemma, part of
+  speech, frequency per million words, and how widely it is spread across
+  the corpus
+- `freqrnc_readme.txt`, the authors' notes (Windows-1251 encoding), and
+  `freqrnc_readme_utf8.txt`, the same notes in UTF-8
+
+Words are ranked by frequency, highest first; a word listed under more than
+one part of speech counts once, at its highest rank.
 
 ## Credits
 

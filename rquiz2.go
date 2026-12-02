@@ -6,6 +6,14 @@
 //
 // On November 18, 2026, Claude Opus 5.5 (claude-opus-5-5), in Claude Code,
 // added the -v option and moved the version into the VERSION constant.
+// On November 25, 2026, Claude Opus 5.5 (claude-opus-5-5), in Claude Code,
+// expanded the list from 2000 to 2500 words and saved the source dictionary
+// in freqdict. On December 2, 2026, Claude Opus 5.5 (claude-opus-5-5), in
+// Claude Code, added "alone" and "some" to один, as in the original rquiz;
+// then brought back 35 more meanings from rquiz's word list, and stopped
+// showing ordinals like "1st" as separate meanings; then removed British
+// spellings, such as "colour", where the American one was also listed;
+// then added the 14 number words missing for counting from 0 to 100.
 
 package main
 
@@ -27,7 +35,7 @@ import (
 // Update it here, and only here, with every change. AI names the model
 // that made the latest change.
 const (
-	VERSION = "Ver.20261118d"
+	VERSION = "Ver.20261202e"
 	AI      = "Claude Opus 5.5 (model ID claude-opus-5-5), in Claude Code"
 )
 
@@ -54,10 +62,24 @@ func clean(s string) string {
 // for a word, so the answers in words.go list the most important first.
 const maxParts = 4
 
+// isNumber reports whether a meaning is just a number written in digits,
+// such as "1", or an ordinal such as "1st", "2nd", "3rd" or "4th".
+func isNumber(a string) bool {
+	for _, suffix := range []string{"st", "nd", "rd", "th"} {
+		if n := strings.TrimSuffix(a, suffix); n != a {
+			a = n
+			break
+		}
+	}
+	_, err := strconv.Atoi(a)
+	return err == nil
+}
+
 // shown returns the English meanings of a word, as displayed and as
 // expected in a complete answer. It leaves out variants that only exist so
-// more answers are accepted: "eat" when "to eat" is listed, digits like
-// "1", and "youre" spellings of "you're". Every answer is still accepted.
+// more answers are accepted: "eat" when "to eat" is listed, numbers like
+// "1" and "1st", and "youre" spellings of "you're". Every answer is still
+// accepted.
 func shown(e entry) []string {
 	listed := map[string]bool{}
 	for _, a := range e.answers {
@@ -70,7 +92,7 @@ func shown(e entry) []string {
 		if seen[k] || listed["to "+a] {
 			continue
 		}
-		if _, err := strconv.Atoi(a); err == nil {
+		if isNumber(a) {
 			continue
 		}
 		seen[k] = true
