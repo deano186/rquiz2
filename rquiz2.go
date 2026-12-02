@@ -15,7 +15,8 @@
 // spellings, such as "colour", where the American one was also listed;
 // then added the 14 number words missing for counting from 0 to 100.
 // Later that day it made typed British spellings count as correct
-// (british.go), while showing only American ones.
+// (british.go), while showing only American ones, and made 0 the lowest
+// final score and grade.
 
 package main
 
@@ -37,7 +38,7 @@ import (
 // Update it here, and only here, with every change. AI names the model
 // that made the latest change.
 const (
-	VERSION = "Ver.20261202f"
+	VERSION = "Ver.20261202g"
 	AI      = "Claude Opus 5.5 (model ID claude-opus-5-5), in Claude Code"
 )
 
@@ -543,6 +544,9 @@ func quiz(reader *bufio.Reader, order []int, showParts, easyMatch, easyMode bool
 	if asked == 0 {
 		fmt.Println("  No questions answered.")
 	} else {
+		// Penalties can take the running score below zero, but the final
+		// score and grade never go lower than 0.
+		halves = max(halves, 0)
 		fmt.Printf("       SCORE: %s\n\n", strconv.FormatFloat(float64(halves)/2, 'f', -1, 64))
 		pct := float64(halves) * 50 / float64(asked)
 		fmt.Printf("       GRADE: %.0f%%\n", pct)
