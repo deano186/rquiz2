@@ -14,6 +14,8 @@
 // showing ordinals like "1st" as separate meanings; then removed British
 // spellings, such as "colour", where the American one was also listed;
 // then added the 14 number words missing for counting from 0 to 100.
+// Later that day it made typed British spellings count as correct
+// (british.go), while showing only American ones.
 
 package main
 
@@ -35,7 +37,7 @@ import (
 // Update it here, and only here, with every change. AI names the model
 // that made the latest change.
 const (
-	VERSION = "Ver.20261202e"
+	VERSION = "Ver.20261202f"
 	AI      = "Claude Opus 5.5 (model ID claude-opus-5-5), in Claude Code"
 )
 
@@ -125,6 +127,19 @@ func accepted(part string, e entry) bool {
 	return false
 }
 
+// match is accepted that also allows British spellings. It returns the
+// meaning as it matched, so "colour" comes back as "color" and counts for
+// that shown meaning.
+func match(part string, e entry) (string, bool) {
+	if accepted(part, e) {
+		return part, true
+	}
+	if a := american(part); a != part && accepted(a, e) {
+		return a, true
+	}
+	return part, false
+}
+
 // parts splits an answer at its commas into up to maxParts meanings.
 // Extra info written as --text, as rquiz showed it, is ignored.
 func parts(answer string) []string {
@@ -165,7 +180,8 @@ func grade(answer string, e entry) (result, []string) {
 	covered := map[string]bool{}
 	var bad []string
 	for _, p := range ps {
-		if !accepted(p, e) {
+		p, ok := match(p, e)
+		if !ok {
 			bad = append(bad, p)
 			continue
 		}
@@ -195,7 +211,7 @@ func lookalikes(bad []string, current entry) []int {
 			continue
 		}
 		for _, p := range bad {
-			if p != "to" && accepted(p, e) {
+			if _, ok := match(p, e); p != "to" && ok {
 				found = append(found, i)
 				break
 			}
@@ -244,6 +260,7 @@ func cyrillicOrder() {
 // is one that isn't shown (past the first 4), it adds it as "(also: ...)".
 func find(what string) {
 	what = clean(what)
+	us := american(what) // "colour" also finds "color"
 	n := 0
 	for i, e := range words {
 		inShown := map[string]bool{}
@@ -253,7 +270,7 @@ func find(what string) {
 		found := false
 		var also []string
 		for _, a := range e.answers {
-			if strings.Contains(" "+a+" ", " "+what+" ") {
+			if strings.Contains(" "+a+" ", " "+what+" ") || strings.Contains(" "+a+" ", " "+us+" ") {
 				found = true
 				if !inShown[key(a)] {
 					also = append(also, a)

@@ -71,6 +71,9 @@ rquiz2 -f high             # which words mean "high"?
 Give up to 4 meanings, separated by commas, in any order. Anything after a
 fourth comma is ignored, and "to" before a verb is optional. Type `q` to quit.
 
+Meanings are shown in American spelling, but British spellings count too:
+"colour" is as good as "color", and "organise" as "organize".
+
 | Answer | Points |
 |--------|--------|
 | complete: every meaning shown, nothing wrong | +1 |
