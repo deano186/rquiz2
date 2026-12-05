@@ -16,7 +16,9 @@
 // then added the 14 number words missing for counting from 0 to 100.
 // Later that day it made typed British spellings count as correct
 // (british.go), while showing only American ones, and made 0 the lowest
-// final score and grade.
+// final score and grade. On December 4, 2026, Claude Opus 5.5
+// (claude-opus-5-5), in Claude Code, added separate earned and lost points
+// to the final score.
 
 package main
 
@@ -38,7 +40,7 @@ import (
 // Update it here, and only here, with every change. AI names the model
 // that made the latest change.
 const (
-	VERSION = "Ver.20261202g"
+	VERSION = "Ver.20261204a"
 	AI      = "Claude Opus 5.5 (model ID claude-opus-5-5), in Claude Code"
 )
 
@@ -461,10 +463,16 @@ func main() {
 	quiz(reader, order, *showParts, *easyMatch, easyMode)
 }
 
+// points shows a number of half points as points: 9 as "4.5", 8 as "4".
+func points(halves int) string {
+	return strconv.FormatFloat(float64(halves)/2, 'f', -1, 64)
+}
+
 // quiz asks the words at the given list positions and scores the answers.
-// The score is kept in half points.
+// Points earned (complete and partial answers) and points lost (wrong and
+// missing answers) are kept separately, in half points.
 func quiz(reader *bufio.Reader, order []int, showParts, easyMatch, easyMode bool) {
-	halves, asked := 0, 0
+	earned, lost, asked := 0, 0, 0
 	type miss struct {
 		word   int
 		answer string
@@ -492,24 +500,24 @@ func quiz(reader *bufio.Reader, order []int, showParts, easyMatch, easyMode bool
 		r, bad := grade(answer, e)
 		if r == partial && easyMatch {
 			fmt.Println("                 [ CORRECT +1 ] (Easy Match is ON)")
-			halves += 2
+			earned += 2
 		} else {
 			switch r {
 			case complete:
 				fmt.Println("                 [ CORRECT +1 ]")
-				halves += 2
+				earned += 2
 			case partial:
 				time.Sleep(time.Second)
 				fmt.Println("      [ PARTIALLY CORRECT +.5 ]")
-				halves++
+				earned++
 			case wrong:
 				time.Sleep(2 * time.Second)
 				fmt.Println("       [ *** WRONG -1.5 *** ]")
-				halves -= 3
+				lost += 3
 			case noAnswer:
 				time.Sleep(time.Second)
 				fmt.Println("            [ NOT ANSWERED -1 ]")
-				halves -= 2
+				lost += 2
 			}
 		}
 		if r == wrong {
@@ -544,10 +552,12 @@ func quiz(reader *bufio.Reader, order []int, showParts, easyMatch, easyMode bool
 	if asked == 0 {
 		fmt.Println("  No questions answered.")
 	} else {
-		// Penalties can take the running score below zero, but the final
-		// score and grade never go lower than 0.
-		halves = max(halves, 0)
-		fmt.Printf("       SCORE: %s\n\n", strconv.FormatFloat(float64(halves)/2, 'f', -1, 64))
+		// The score is points earned minus points lost, but never lower
+		// than 0; the earned and lost lines still show any progress.
+		halves := max(earned-lost, 0)
+		fmt.Printf("      EARNED: +%s\n", points(earned))
+		fmt.Printf("        LOST: -%s\n", points(lost))
+		fmt.Printf("       SCORE: %s\n\n", points(halves))
 		pct := float64(halves) * 50 / float64(asked)
 		fmt.Printf("       GRADE: %.0f%%\n", pct)
 		if pct >= highScore {

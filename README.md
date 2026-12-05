@@ -82,8 +82,9 @@ Meanings are shown in American spelling, but British spellings count too:
 | wrong | −1½ |
 
 A wrong, missing or partial answer also gets a short pause. The final grade
-is your score as a percentage of the questions asked. Penalties can take
-your score below zero along the way, but the final score and grade are never
+is your score as a percentage of the questions asked. At the end you also
+see the points you earned (complete and partial answers) and the points you
+lost (wrong and missing ones). Your score is earned minus lost, but never
 lower than 0. A grade of 95% or more gets a word of praise.
 
 ### Learning the alphabet
